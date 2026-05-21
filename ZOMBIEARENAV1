@@ -1,0 +1,97 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local CORRECT_KEY = "13stcripz"
+
+-- // FUNCTION PARA SA MAIN UI (Lalabas lang pag tama ang key)
+local function StartMainScript()
+    local Window = Rayfield:CreateWindow({
+       Name = "13ST CRIPZ | Zombie Arena",
+       LoadingTitle = "Access Granted",
+       Theme = "DarkBlue",
+    })
+
+    local MainTab = Window:CreateTab("Main", "sword")
+    local MoveTab = Window:CreateTab("Movement", "move")
+
+    -- Auto Kill
+    MainTab:CreateToggle({
+       Name = "Auto Kill Zombies",
+       Callback = function(Value)
+          _G.AutoKill = Value
+          spawn(function()
+             while _G.AutoKill do
+                for _, v in pairs(workspace.Zombies:GetChildren()) do
+                   if v:FindFirstChild("Humanoid") and v.Humanoid.Health > 0 then
+                      v.Humanoid.Health = 0
+                   end
+                end
+                task.wait(0.5)
+             end
+          end)
+       end,
+    })
+
+    -- WalkSpeed
+    MoveTab:CreateSlider({
+       Name = "WalkSpeed",
+       Range = {16, 200},
+       Increment = 1,
+       CurrentValue = 16,
+       Callback = function(Value)
+          game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+       end,
+    })
+
+    -- Noclip
+    MoveTab:CreateToggle({
+       Name = "Noclip",
+       Callback = function(Value)
+          _G.Noclip = Value
+          game:GetService("RunService").Stepped:Connect(function()
+             if _G.Noclip then
+                for _, p in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                   if p:IsA("BasePart") then p.CanCollide = false end
+                end
+             end
+          end)
+       end,
+    })
+
+    -- Fly
+    MoveTab:CreateToggle({
+       Name = "Fly",
+       Callback = function(Value)
+          local hum = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+          if Value then
+             local bv = Instance.new("BodyVelocity", hum)
+             bv.Name = "FlyVelocity"
+             bv.MaxForce = Vector3.new(99999, 99999, 99999)
+             bv.Velocity = Vector3.new(0, 0, 0)
+          else
+             if hum:FindFirstChild("FlyVelocity") then hum.FlyVelocity:Destroy() end
+          end
+       end,
+    })
+end
+
+-- // INITIAL KEY UI
+local KeyWindow = Rayfield:CreateWindow({
+   Name = "13ST CRIPZ | Access",
+   LoadingTitle = "Authentication Required",
+   Theme = "DarkBlue",
+})
+
+KeyWindow:CreateInput({
+    Name = "Enter Password",
+    PlaceholderText = "Input key here...",
+    RemoveTextAfterFocusLost = false,
+    Callback = function(Text)
+        if Text == CORRECT_KEY then
+            Rayfield:Destroy()
+            StartMainScript() -- Dito tatawagin yung Main UI
+        else
+            Rayfield:Notify({Title = "Error", Content = "Invalid Key!", Duration = 3})
+        end
+    end,
+})
+
+Rayfield:Load()
